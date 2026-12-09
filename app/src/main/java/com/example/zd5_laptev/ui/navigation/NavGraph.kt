@@ -8,13 +8,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.zd5_laptev.ui.screens.DetailScreen
 import com.example.zd5_laptev.ui.screens.ListScreen
-import com.example.zd5_laptev.ui.viewmodel.SpecialtyViewModel
+import com.example.zd5_laptev.ui.viewmodel.MarketplaceViewModel
 
 //настройка графа навигации
 @Composable
 fun AppNavHost(
     navController: NavHostController,
-    viewModel: SpecialtyViewModel,
+    viewModel: MarketplaceViewModel,
     isDark: Boolean,
     onToggleTheme: () -> Unit
 ) {
@@ -22,7 +22,7 @@ fun AppNavHost(
         composable("list") {
             ListScreen(
                 navController = navController,
-                specialties = viewModel.specialties,
+                marketplaces = viewModel.marketplaces,
                 isDark = isDark,
                 onToggleTheme = onToggleTheme
             )
@@ -32,9 +32,9 @@ fun AppNavHost(
             arguments = listOf(navArgument("id") { type = NavType.IntType })
         ) { backStackEntry ->
             val id = backStackEntry.arguments?.getInt("id") ?: 0
-            val specialty = viewModel.getSpecialtyById(id)
+            val marketplace = viewModel.getMarketplaceById(id)
             DetailScreen(
-                specialty = specialty,
+                marketplace = marketplace,
                 navController = navController
             )
         }

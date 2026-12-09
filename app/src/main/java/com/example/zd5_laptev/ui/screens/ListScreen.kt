@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -41,23 +43,25 @@ import androidx.navigation.compose.rememberNavController
 import com.example.zd5_laptev.DarkColors
 import com.example.zd5_laptev.LightColors
 import com.example.zd5_laptev.SharpShapes
-import com.example.zd5_laptev.data.Specialty
+import com.example.zd5_laptev.data.Marketplace
+import com.example.zd5_laptev.data.MarketplaceRepository
 
 //главный экран со списком
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListScreen(
     navController: NavHostController,
-    specialties: List<Specialty>,
+    marketplaces: List<Marketplace>,
     isDark: Boolean,
     onToggleTheme: () -> Unit
 ) {
     Scaffold(
+        contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Каталог ИТ-специальностей",
+                        text = "Каталог маркетплейсов",
                         fontWeight = FontWeight.SemiBold
                     )
                 },
@@ -87,6 +91,10 @@ fun ListScreen(
                         onClick = onToggleTheme,
                         shape = RectangleShape
                     ) {
+                        Icon(
+                            imageVector = if (isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
+                            contentDescription = "Сменить тему"
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(text = if (isDark) "Светлая тема" else "Тёмная тема")
                     }
@@ -101,11 +109,11 @@ fun ListScreen(
             contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(specialties, key = { it.id }) { spec ->
-                SpecialtyCard(
-                    specialty = spec,
+            items(marketplaces, key = { it.id }) { item ->
+                MarketplaceCard(
+                    marketplace = item,
                     onClick = {
-                        navController.navigate("detail/${spec.id}")
+                        navController.navigate("detail/${item.id}")
                     }
                 )
             }
@@ -113,10 +121,10 @@ fun ListScreen(
     }
 }
 
-//карточка одной специальности
+//карточка одного маркетплейса
 @Composable
-fun SpecialtyCard(
-    specialty: Specialty,
+fun MarketplaceCard(
+    marketplace: Marketplace,
     onClick: () -> Unit
 ) {
     Card(
@@ -132,20 +140,20 @@ fun SpecialtyCard(
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
-                text = "Код: ${specialty.code}",
+                text = "${marketplace.category} • ${marketplace.rating}",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = specialty.title,
+                text = marketplace.title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "${specialty.qualification} • ${specialty.duration}",
+                text = "Доставка: ${marketplace.deliverySpeed} • Комиссия: ${marketplace.commission}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -157,20 +165,10 @@ fun SpecialtyCard(
 @Preview(showBackground = true, name = "Список (Светлая тема)")
 @Composable
 fun ListScreenLightPreview() {
-    val sample = listOf(
-        Specialty(
-            id = 1,
-            title = "Информационные системы и программирование",
-            description = "Разработка и тестирование программных модулей.",
-            code = "09.02.07",
-            duration = "3 года 10 месяцев",
-            qualification = "Программист"
-        )
-    )
     MaterialTheme(colorScheme = LightColors, shapes = SharpShapes) {
         ListScreen(
             navController = rememberNavController(),
-            specialties = sample,
+            marketplaces = MarketplaceRepository.marketplaces.take(3),
             isDark = false,
             onToggleTheme = {}
         )
@@ -185,20 +183,10 @@ fun ListScreenLightPreview() {
 )
 @Composable
 fun ListScreenDarkPreview() {
-    val sample = listOf(
-        Specialty(
-            id = 2,
-            title = "Сетевое и системное администрирование",
-            description = "Настройка и обслуживание сетей и серверов.",
-            code = "09.02.06",
-            duration = "3 года 10 месяцев",
-            qualification = "Сетевой и системный администратор"
-        )
-    )
     MaterialTheme(colorScheme = DarkColors, shapes = SharpShapes) {
         ListScreen(
             navController = rememberNavController(),
-            specialties = sample,
+            marketplaces = MarketplaceRepository.marketplaces.take(3),
             isDark = true,
             onToggleTheme = {}
         )

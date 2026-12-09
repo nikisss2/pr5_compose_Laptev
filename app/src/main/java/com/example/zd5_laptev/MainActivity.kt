@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -22,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.zd5_laptev.ui.navigation.AppNavHost
-import com.example.zd5_laptev.ui.viewmodel.SpecialtyViewModel
+import com.example.zd5_laptev.ui.viewmodel.MarketplaceViewModel
 
 private const val PREFS_THEME = "theme_prefs"
 private const val KEY_IS_DARK = "is_dark"
@@ -75,9 +76,10 @@ val DarkColors = darkColorScheme(
 
 class MainActivity : ComponentActivity() {
 
-    //запуск главного экрана compose
+    //запуск приложения и учет отступов
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         val prefs = getSharedPreferences(PREFS_THEME, Context.MODE_PRIVATE)
         val savedDark = prefs.getBoolean(KEY_IS_DARK, false)
 
@@ -100,7 +102,7 @@ fun CatalogApp(
 ) {
     var isDark by rememberSaveable { mutableStateOf(initialDark) }
     val navController = rememberNavController()
-    val specialtyViewModel: SpecialtyViewModel = viewModel()
+    val marketplaceViewModel: MarketplaceViewModel = viewModel()
 
     MaterialTheme(
         colorScheme = if (isDark) DarkColors else LightColors,
@@ -112,7 +114,7 @@ fun CatalogApp(
         ) {
             AppNavHost(
                 navController = navController,
-                viewModel = specialtyViewModel,
+                viewModel = marketplaceViewModel,
                 isDark = isDark,
                 onToggleTheme = {
                     val next = !isDark

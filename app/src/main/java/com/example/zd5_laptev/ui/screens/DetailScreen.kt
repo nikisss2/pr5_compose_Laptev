@@ -1,18 +1,25 @@
 package com.example.zd5_laptev.ui.screens
 
+import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,6 +33,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -34,21 +42,25 @@ import androidx.navigation.compose.rememberNavController
 import com.example.zd5_laptev.DarkColors
 import com.example.zd5_laptev.LightColors
 import com.example.zd5_laptev.SharpShapes
-import com.example.zd5_laptev.data.Specialty
+import com.example.zd5_laptev.data.Marketplace
+import com.example.zd5_laptev.data.MarketplaceRepository
 
-//экран деталей специальности
+//экран деталей маркетплейса
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
-    specialty: Specialty?,
+    marketplace: Marketplace?,
     navController: NavHostController
 ) {
+    val context = LocalContext.current
+
     Scaffold(
+        contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Детали специальности",
+                        text = "Детали маркетплейса",
                         fontWeight = FontWeight.SemiBold
                     )
                 },
@@ -75,14 +87,14 @@ fun DetailScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (specialty == null) {
+            if (marketplace == null) {
                 Text(
-                    text = "Специальность не найдена",
+                    text = "Маркетплейс не найден",
                     style = MaterialTheme.typography.titleMedium
                 )
             } else {
                 Text(
-                    text = specialty.title,
+                    text = marketplace.title,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
@@ -100,31 +112,54 @@ fun DetailScreen(
                         modifier = Modifier.padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        DetailInfoRow(label = "Код специальности", value = specialty.code)
-                        DetailInfoRow(label = "Квалификация", value = specialty.qualification)
-                        DetailInfoRow(label = "Срок обучения", value = specialty.duration)
+                        DetailInfoRow(label = "Категория", value = marketplace.category)
+                        DetailInfoRow(label = "Срок доставки", value = marketplace.deliverySpeed)
+                        DetailInfoRow(label = "Рейтинг", value = marketplace.rating)
+                        DetailInfoRow(label = "Комиссия продавцам", value = marketplace.commission)
+                        DetailInfoRow(label = "Телефон поддержки", value = marketplace.supportPhone)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "Описание специальности",
+                    text = "Описание площадки",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
 
                 Text(
-                    text = specialty.description,
+                    text = marketplace.description,
                     style = MaterialTheme.typography.bodyLarge
                 )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Button(
+                    onClick = {
+                        val dialIntent = Intent(
+                            Intent.ACTION_DIAL,
+                            Uri.parse("tel:${marketplace.supportPhone}")
+                        )
+                        context.startActivity(dialIntent)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RectangleShape
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Call,
+                        contentDescription = "Позвонить"
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "Позвонить в поддержку")
+                }
             }
         }
     }
 }
 
-//строка характеристики на экране деталей
+//строка характеристики маркетплейса
 @Composable
 fun DetailInfoRow(label: String, value: String) {
     Column {
@@ -145,16 +180,11 @@ fun DetailInfoRow(label: String, value: String) {
 @Preview(showBackground = true, name = "Детали (Светлая тема)")
 @Composable
 fun DetailScreenLightPreview() {
-    val sample = Specialty(
-        id = 1,
-        title = "Информационные системы и программирование",
-        description = "Разработка и сопровождение программного обеспечения, баз данных и мобильных приложений.",
-        code = "09.02.07",
-        duration = "3 года 10 месяцев",
-        qualification = "Программист"
-    )
     MaterialTheme(colorScheme = LightColors, shapes = SharpShapes) {
-        DetailScreen(specialty = sample, navController = rememberNavController())
+        DetailScreen(
+            marketplace = MarketplaceRepository.marketplaces.first(),
+            navController = rememberNavController()
+        )
     }
 }
 
@@ -166,15 +196,10 @@ fun DetailScreenLightPreview() {
 )
 @Composable
 fun DetailScreenDarkPreview() {
-    val sample = Specialty(
-        id = 1,
-        title = "Информационные системы и программирование",
-        description = "Разработка и сопровождение программного обеспечения, баз данных и мобильных приложений.",
-        code = "09.02.07",
-        duration = "3 года 10 месяцев",
-        qualification = "Программист"
-    )
     MaterialTheme(colorScheme = DarkColors, shapes = SharpShapes) {
-        DetailScreen(specialty = sample, navController = rememberNavController())
+        DetailScreen(
+            marketplace = MarketplaceRepository.marketplaces.first(),
+            navController = rememberNavController()
+        )
     }
 }
